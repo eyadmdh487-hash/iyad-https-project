@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>كيف تحمي HTTPS بياناتك؟</title>
+<style>
+:root{--navy:#102b46;--blue:#1769aa;--cyan:#20b8c8;--ink:#172b3a;--muted:#607487;--bg:#f3f7fb;--card:#fff;--line:#dce6ef;--green:#16845b;--orange:#b66b13}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.8}
+header{background:linear-gradient(135deg,#102b46,#1769aa);color:#fff;padding:34px 18px 28px;text-align:center}
+header .tag{display:inline-block;border:1px solid #ffffff55;border-radius:30px;padding:4px 13px;font-size:13px}
+h1{font-size:clamp(25px,5vw,38px);line-height:1.4;margin:14px 0 8px}
+header p{margin:0;color:#e0edf8}
+main{max-width:980px;margin:22px auto;padding:0 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 7px 22px #163b5810}
+h2{font-size:21px;color:var(--navy);margin:0 0 12px}
+h3{font-size:17px;color:var(--blue);margin:12px 0 5px}
+p{margin:7px 0}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mini{background:#f7fafc;border:1px solid var(--line);border-radius:14px;padding:14px}
+.pill{display:inline-block;background:#e8f4ff;color:#14588b;border-radius:30px;padding:3px 10px;font-size:12px;font-weight:bold}
+.flow{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:16px 0}
+.node{background:#eef6fc;border:1px solid #cbddeb;border-radius:13px;padding:12px 15px;text-align:center;font-weight:bold;min-width:115px}
+.arrow{color:var(--blue);font-size:23px;font-weight:bold}
+.demo{background:#f7fafc;border:1px solid var(--line);border-radius:15px;padding:16px}
+.progress{height:8px;background:#e2eaf1;border-radius:20px;overflow:hidden;margin:10px 0 16px}
+.bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:25%;transition:width .25s}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+button{border:0;border-radius:11px;padding:10px 17px;font: bold 14px Tahoma;cursor:pointer;background:var(--blue);color:#fff}
+button.secondary{background:#e8eef4;color:var(--navy)}button:disabled{opacity:.4;cursor:not-allowed}
+.stage-num{font-size:13px;color:var(--muted)}
+.keybox{background:#102b46;color:#eaf6ff;border-radius:13px;padding:13px;text-align:center;overflow-wrap:anywhere}
+.keybox strong{color:#72e2dc}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:10px;border:1px solid var(--line);text-align:right}th{background:#edf5fb;color:var(--navy)}
+.question{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0}
+label{display:block;padding:5px 0;cursor:pointer}
+.result{margin-top:12px;padding:12px;border-radius:12px;display:none}
+.good{background:#e8f7ef;color:#126342}.bad{background:#fff3e5;color:#8a4b08}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:560px){.card{padding:16px}header{padding:27px 14px}.node{min-width:100px;flex:1}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">مشروع البرمجة • الوحدة الثانية</span>
+  <h1>🔐 كيف تحمي HTTPS بياناتك على الإنترنت؟</h1>
+  <p>شرح تفاعلي لبروتوكول HTTPS ودور TLS والتشفير في حماية الاتصال</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1) ما هو HTTPS؟</h2>
+    <p><b>HTTPS</b> هو أسلوب آمن للاتصال بين متصفحك وخادم الموقع. وهو يستخدم بروتوكول <b>TLS</b> لحماية البيانات أثناء انتقالها عبر الإنترنت، مثل بيانات تسجيل الدخول أو الرسائل.</p>
+    <div class="flow">
+      <div class="node">📱 متصفحك</div><div class="arrow">⇄</div>
+      <div class="node">🔒 اتصال مشفّر</div><div class="arrow">⇄</div>
+      <div class="node">🌐 خادم الموقع</div>
+    </div>
+    <p class="muted">الفكرة: إذا اعترض شخص البيانات أثناء انتقالها، فلن يستطيع قراءتها بسهولة أو تعديلها دون اكتشاف ذلك.</p>
+  </section>
+
+  <section class="card">
+    <h2>2) ما هو TLS؟</h2>
+    <p><b>TLS</b> اختصار لـ <i>Transport Layer Security</i>، وهو البروتوكول الذي يوفر الحماية لاتصال HTTPS.</p>
+    <div class="grid">
+      <div class="mini"><span class="pill">السرية</span><h3>تشفير البيانات</h3><p>يجعل البيانات غير مفهومة لمن لا يملك مفاتيح الجلسة.</p></div>
+      <div class="mini"><span class="pill">الهوية</span><h3>التحقق من الموقع</h3><p>يساعد المتصفح على التحقق من هوية الخادم باستخدام الشهادة الرقمية.</p></div>
+      <div class="mini"><span class="pill">السلامة</span><h3>منع العبث</h3><p>يساعد على اكتشاف تعديل البيانات أثناء انتقالها.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3) أنواع التشفير</h2>
+    <div class="grid">
+      <div class="mini">
+        <h3>🔑 التشفير المتماثل</h3>
+        <p>يستخدم <b>المفتاح السري نفسه</b> لتشفير البيانات وفك تشفيرها.</p>
+        <div class="keybox">رسالة + <strong>مفتاح واحد</strong><br>⬇ تشفير / فك تشفير ⬇<br>الرسالة الأصلية</div>
+      </div>
+      <div class="mini">
+        <h3>🔐 التشفير غير المتماثل</h3>
+        <p>يعتمد على زوج مفاتيح مرتبطين: <b>مفتاح عام</b> و<b>مفتاح خاص</b>. وتُستخدم تقنيات المفتاح العام في المصافحة والتحقق وتبادل المفاتيح.</p>
+        <div class="keybox"><strong>مفتاح عام</strong> + <strong>مفتاح خاص</strong><br>زوج مفاتيح مرتبط</div>
+      </div>
+    </div>
+    <p><b>كيف يعملان معاً في TLS؟</b> يتفق المتصفح والخادم على مفاتيح جلسة مشتركة باستخدام آلية تبادل مفاتيح آمنة، ثم يستخدمان التشفير المتماثل لحماية البيانات؛ لأنه سريع وفعال. وفي TLS 1.3 لا يلزم تشفير مفتاح الجلسة مباشرة بالمفتاح العام.</p>
+  </section>
+
+  <section class="card">
+    <h2>4) جرّب مراحل اتصال HTTPS</h2>
+    <p class="muted">اضغط «التالي» لمشاهدة ما يحدث عند فتح موقع يستخدم HTTPS.</p>
+    <div class="demo">
+      <div class="stage-num" id="stageNum">المرحلة 1 من 4</div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <h3 id="stageTitle">طلب الاتصال</h3>
+      <p id="stageText">يطلب المتصفح الاتصال بخادم الموقع، ويبدأ التفاوض لإنشاء اتصال آمن.</p>
+      <div class="flow" id="stageFlow"><div class="node">📱 المتصفح</div><div class="arrow">→</div><div class="node">🌐 الخادم</div></div>
+      <div class="actions">
+        <button class="secondary" id="prev" disabled>السابق</button>
+        <button id="next">التالي</button>
+        <button class="secondary" id="restart">إعادة من البداية</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5) الشهادات الرقمية وسلطات التصديق</h2>
+    <p><b>الشهادة الرقمية (Digital Certificate)</b> وثيقة إلكترونية تربط اسم الموقع بمفتاحه العام.</p>
+    <p><b>سلطة التصديق (CA)</b> جهة تصدر الشهادة أو توقعها رقمياً، ويثق المتصفح بجهات تصديق معروفة وفق نظام الثقة لديه.</p>
+    <p><b>التوقيع الرقمي</b> يساعد المتصفح على التحقق من مصدر الشهادة وسلامتها.</p>
+    <div class="flow">
+      <div class="node">🏢 سلطة التصديق CA</div><div class="arrow">←</div>
+      <div class="node">📄 شهادة الموقع</div><div class="arrow">←</div>
+      <div class="node">🌐 المتصفح يتحقق</div>
+    </div>
+    <p class="muted">الشهادة لا تثبت أن الموقع أمين أو أن محتواه آمن؛ إنها تساعد على التحقق من هوية الموقع المرتبطة باسم النطاق.</p>
+  </section>
+
+  <section class="card">
+    <h2>6) ماذا تعني علامة القفل؟ 🔒</h2>
+    <p>تعني أن اتصال المتصفح بالموقع يستخدم HTTPS ومشفّر. لكنها <b>لا تعني</b> أن الموقع موثوق أو خالٍ من الاحتيال؛ فقد يستخدم موقع مزيف اتصالاً مشفراً أيضاً.</p>
+    <div class="grid">
+      <div class="mini"><h3>تعني غالباً</h3><p>وجود اتصال مشفر بين المتصفح والموقع، مع التحقق من الشهادة وفق قواعد المتصفح.</p></div>
+      <div class="mini"><h3>لا تعني</h3><p>أن صاحب الموقع حسن النية، أو أن كل ما يعرضه صحيح، أو أن مشاركة بياناتك معه آمنة دائماً.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>7) كيف تحمي نفسك؟</h2>
+    <table>
+      <thead><tr><th>الإجراء</th><th>الفائدة</th></tr></thead>
+      <tbody>
+        <tr><td>التحقق من عنوان الموقع</td><td>يساعد على اكتشاف الروابط والمواقع المزيفة.</td></tr>
+        <tr><td>المصادقة الثنائية 2FA</td><td>تضيف خطوة تحقق أخرى بجانب كلمة المرور.</td></tr>
+        <tr><td>كلمة مرور قوية وفريدة</td><td>تقلل احتمال الوصول إلى الحساب عند تسرب كلمة مرور أخرى.</td></tr>
+        <tr><td>تقليل مشاركة البيانات</td><td>يقلل المعلومات المعرضة لسوء الاستخدام.</td></tr>
+      </tbody>
+    </table>
+    <p><b>2FA</b> تعني استخدام عاملين للتحقق من الهوية، مثل كلمة المرور ورمز تحقق إضافي. أما <b>MFA</b> فتستخدم عاملين أو أكثر من فئات مختلفة.</p>
+  </section>
+
+  <section class="card">
+    <h2>8) اختبر فهمك</h2>
+    <div class="question">
+      <b>1. ماذا تعني علامة القفل في المتصفح؟</b>
+      <label><input type="radio" name="q1" value="a"> أن الموقع مضمون وغير احتيالي.</label>
+      <label><input type="radio" name="q1" value="b"> أن الاتصال بالموقع يستخدم التشفير عبر HTTPS.</label>
+      <label><input type="radio" name="q1" value="c"> أن الموقع لا يجمع أي بيانات.</label>
+    </div>
+    <div class="question">
+      <b>2. أي نوع من التشفير يستخدم المفتاح نفسه للتشفير وفك التشفير؟</b>
+      <label><input type="radio" name="q2" value="a"> التشفير المتماثل.</label>
+      <label><input type="radio" name="q2" value="b"> التشفير غير المتماثل.</label>
+      <label><input type="radio" name="q2" value="c"> التوقيع الرقمي.</label>
+    </div>
+    <div class="question">
+      <b>3. ما فائدة المصادقة الثنائية؟</b>
+      <label><input type="radio" name="q3" value="a"> إلغاء الحاجة إلى كلمة مرور دائماً.</label>
+      <label><input type="radio" name="q3" value="b"> جعل الإنترنت أسرع.</label>
+      <label><input type="radio" name="q3" value="c"> إضافة خطوة تحقق لحماية الحساب.</label>
+    </div>
+    <button onclick="checkQuiz()">اعرض نتيجتي</button>
+    <div class="result" id="result"></div>
+  </section>
+
+  <section class="card">
+    <h2>الخلاصة</h2>
+    <p>يحمي HTTPS وTLS سرية البيانات وسلامتها أثناء انتقالها، وتساعد الشهادات الرقمية على التحقق من هوية الموقع. لكن علامة القفل وحدها لا تكفي للحكم على موثوقية الموقع؛ لذلك يجب فحص عنوان الموقع واستخدام المصادقة الثنائية وكلمات مرور قوية.</p>
+  </section>
+  <footer>إعداد الطالب: إياد محمد • الفصل: ....................<br>مشروع تقنيات التشفير والمصادقة – مادة البرمجة</footer>
+</main>
+<script>
+const stages=[
+ {title:"طلب الاتصال",text:"يطلب المتصفح الاتصال بخادم الموقع، ويبدأ التفاوض لإنشاء اتصال آمن.",flow:["📱 المتصفح","🌐 الخادم"]},
+ {title:"المصافحة والتحقق من الشهادة",text:"يتفاوض الطرفان على إصدار TLS وخوارزميات الحماية. ويرسل الخادم شهادته، ويتحقق المتصفح من اسم النطاق وصلاحية الشهادة وسلسلة الثقة والتوقيع الرقمي.",flow:["📱 المتصفح","📄 شهادة رقمية","🌐 الخادم"]},
+ {title:"الاتفاق على مفاتيح الجلسة",text:"يستخدم الطرفان آلية آمنة لتبادل المفاتيح والاتفاق على مفاتيح جلسة مشتركة. في TLS 1.3 تُستخدم عادةً آليات مثل تبادل مفاتيح Diffie-Hellman.",flow:["🔑 اتفاق آمن","🤝 مفاتيح مشتركة","🔑 اتفاق آمن"]},
+ {title:"نقل البيانات المشفّرة",text:"بعد إنشاء مفاتيح الجلسة، تُحمى البيانات باستخدام تشفير متماثل سريع، مع آليات للتحقق من سلامة البيانات واكتشاف العبث بها.",flow:["📱 بيانات مشفّرة","🔒 اتصال آمن","🌐 بيانات مشفّرة"]}
+];
+let current=0;
+const titleEl=document.getElementById('stageTitle'),textEl=document.getElementById('stageText'),flowEl=document.getElementById('stageFlow');
+function render(){
+ const s=stages[current];titleEl.textContent=s.title;textEl.textContent=s.text;
+ document.getElementById('stageNum').textContent=`المرحلة ${current+1} من ${stages.length}`;
+ document.getElementById('bar').style.width=((current+1)/stages.length*100)+'%';
+ flowEl.innerHTML=s.flow.map((v,i)=>`${i?'<div class="arrow">⇄</div>':''}<div class="node">${v}</div>`).join('');
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').textContent=current===stages.length-1?'ابدأ مرة أخرى':'التالي';
+}
+document.getElementById('next').addEventListener('click',()=>{current=current===stages.length-1?0:current+1;render()});
+document.getElementById('prev').addEventListener('click',()=>{if(current>0)current--;render()});
+document.getElementById('restart').addEventListener('click',()=>{current=0;render()});
+function checkQuiz(){
+ const answers={q1:'b',q2:'a',q3:'c'};let score=0,answered=0;
+ for(const [q,a] of Object.entries(answers)){const picked=document.querySelector(`input[name="${q}"]:checked`);if(picked){answered++;if(picked.value===a)score++;}}
+ const box=document.getElementById('result');box.style.display='block';
+ if(answered<3){box.className='result bad';box.textContent=`أجبت عن ${answered} من 3 أسئلة. أكمل الإجابة عن جميع الأسئلة أولاً.`;return;}
+ box.className='result '+(score===3?'good':'bad');
+ box.textContent=`نتيجتك: ${score} من 3. `+(score===3?'ممتاز! فهمت الأفكار الأساسية.':'راجع الشرح ثم حاول مرة أخرى.');
+}
+render();
+</script>
+</body>
+</html>
